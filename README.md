@@ -8,6 +8,47 @@ Everything runs on sample data out of the box. No cloud account is needed and
 the app never creates, stops, resizes or deletes cloud resources: it is
 read-only by design.
 
+## 60-second walkthrough (simulated data)
+
+CloudCost AI imports billing exports from AWS, Azure and GCP into a common
+schema and uses Pandas and DuckDB to produce a unified cost view. The demo below
+uses the repository's synthetic datasets, not real customer billing.
+
+**1. Import and normalize.** Run `python manage.py seed_demo` after following
+the [local SQLite setup](#quick-start-local-sqlite). The sample run imported
+3,240 billing records (1,320 AWS, 1,080 Azure, 840 GCP), with no rejected rows,
+plus 20 inventory resources and a sample Terraform estimate.
+
+**2. Explore spend.** Select October 1–31, 2026 in the dashboard. The sample
+data gives the following USD-normalized view:
+
+| Provider | Spend | Share |
+| --- | ---: | ---: |
+| AWS | $11,068.11 | 40.5% |
+| GCP | $8,807.86 | 32.3% |
+| Azure | $7,419.87 | 27.2% |
+| **Total** | **$27,295.84** | **100%** |
+
+**3. Investigate an anomaly.** In Anomalies, look for **GCP · BigQuery ·
+October 22, 2026**. The sample generator deliberately simulates a spend spike:
+
+| Metric | Amount |
+| --- | ---: |
+| Observed daily spend | $374.05 |
+| Previous 14-day average | $78.77 |
+| Above baseline | $295.28 (+375%) |
+
+The system flagged the deviation using the rolling-baseline rule. This
+is a statistical signal to investigate, not proof of fraud or misuse.
+
+The seeded run also produced three anomalies, a 30-day forecast and ten
+rule-based recommendations. A fresh local run of the test suite passed all
+91 tests. No cloud account or cloud credentials are needed.
+The app does not provision, stop or change cloud resources.
+
+[Run the project locally with SQLite](#quick-start-local-sqlite) ·
+[View the successful CI run](https://github.com/Parziiiival/CloudCost/actions/runs/44053296863)
+
 ## Quick start (local, SQLite)
 
 Requires Python 3.11+.
